@@ -31,15 +31,37 @@
       "M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.78 2.66 4.78 6.12v5.43h-4v-4.8c0-1.15-.02-2.62-1.6-2.62-1.6 0-1.84 1.25-1.84 2.54v4.88h-4v-11Z",
   };
 
+  /* Logos coloridos no estilo oficial de cada rede (desenhos fixos, sem dados do usuário). */
+  const LOGOS = {
+    github:
+      '<rect width="24" height="24" rx="6" fill="#0d1117"/>' +
+      '<path transform="translate(3.6 3.6) scale(0.7)" fill="#fff" d="' + ICONS.github + '"/>',
+    linkedin:
+      '<rect width="24" height="24" rx="5" fill="#0a66c2"/>' +
+      '<path transform="translate(2.4 1.6) scale(0.8)" fill="#fff" d="' + ICONS.linkedin + '"/>',
+    instagram:
+      '<defs><radialGradient id="igGrad" cx="0.3" cy="1.07" r="1.3">' +
+      '<stop offset="0" stop-color="#fdf497"/><stop offset="0.08" stop-color="#fdf497"/><stop offset="0.45" stop-color="#fd5949"/>' +
+      '<stop offset="0.6" stop-color="#d6249f"/><stop offset="0.9" stop-color="#285aeb"/></radialGradient></defs>' +
+      '<rect width="24" height="24" rx="6" fill="url(#igGrad)"/>' +
+      '<rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" stroke-width="1.8"/>' +
+      '<circle cx="12" cy="12" r="3.4" fill="none" stroke="#fff" stroke-width="1.8"/>' +
+      '<circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/>',
+    tiktok:
+      '<rect width="24" height="24" rx="6" fill="#010101"/>' +
+      '<g transform="translate(3.3 3.4) scale(0.72)">' +
+      '<path transform="translate(-0.9 -0.7)" fill="#25f4ee" d="' + ICONS.tiktok + '"/>' +
+      '<path transform="translate(0.9 0.7)" fill="#fe2c55" d="' + ICONS.tiktok + '"/>' +
+      '<path fill="#fff" d="' + ICONS.tiktok + '"/></g>',
+  };
+
   /** @param {string} tipo @returns {SVGElement} */
   function icon(tipo) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "currentColor");
     svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", ICONS[tipo] || ICONS.github);
-    svg.appendChild(path);
+    svg.setAttribute("class", "logo logo--" + tipo);
+    svg.innerHTML = LOGOS[tipo] || LOGOS.github; // conteúdo fixo deste arquivo
     return svg;
   }
 

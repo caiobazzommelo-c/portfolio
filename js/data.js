@@ -41,7 +41,6 @@ window.PORTFOLIO = {
 
   cracha: {
     titulo: "DEVELOPER",
-    etiqueta: "DEV",
     lateral: "DESENV. DE SISTEMAS",
   },
 
@@ -91,13 +90,13 @@ window.PORTFOLIO = {
 
   // Imagens geradas a partir dos PDFs com CPF e data de nascimento cobertos.
   certificados: [
-    { titulo: "Grand Prix SENAI de Inovação", imagem: "img/certs/grand-prix.png", emissor: "SENAI", tipo: "Participação", horas: 20, data: "Abr 2026",
+    { titulo: "Grand Prix SENAI de Inovação", imagem: "img/certs/grand-prix.webp", emissor: "SENAI", tipo: "Participação", horas: 20, data: "Abr 2026",
       link: "https://grandprix.decocms.com/certificate/2a6213c7-8130-4519-ba50-53a953515044" },
-    { titulo: "IA na Prática: Ferramentas de IA e sua Utilização Prática", imagem: "img/certs/ia-ferramentas.jpg", emissor: "SENAI/SC · LAB 365", tipo: "Curso", horas: 15, data: "Ago 2026", link: "" },
-    { titulo: "IA na Prática: Aplicabilidades Éticas e Responsáveis", imagem: "img/certs/ia-etica.jpg", emissor: "SENAI/SC · LAB 365", tipo: "Curso", horas: 8, data: "Ago 2026", link: "" },
-    { titulo: "IA para Vendas", imagem: "img/certs/ia-vendas.jpg", emissor: "Programa SCTEC", tipo: "Curso", horas: 2, data: "Ago 2026", link: "" },
-    { titulo: "IA para Educação", imagem: "img/certs/ia-educacao.jpg", emissor: "Programa SCTEC", tipo: "Curso", horas: 2, data: "Ago 2026", link: "" },
-    { titulo: "IA para Recursos Humanos", imagem: "img/certs/ia-rh.jpg", emissor: "Programa SCTEC", tipo: "Curso", horas: 2, data: "Ago 2026", link: "" },
+    { titulo: "IA na Prática: Ferramentas de IA e sua Utilização Prática", imagem: "img/certs/ia-ferramentas.webp", emissor: "SENAI/SC · LAB 365", tipo: "Curso", horas: 15, data: "Ago 2026", link: "" },
+    { titulo: "IA na Prática: Aplicabilidades Éticas e Responsáveis", imagem: "img/certs/ia-etica.webp", emissor: "SENAI/SC · LAB 365", tipo: "Curso", horas: 8, data: "Ago 2026", link: "" },
+    { titulo: "IA para Vendas", imagem: "img/certs/ia-vendas.webp", emissor: "Programa SCTEC", tipo: "Curso", horas: 2, data: "Ago 2026", link: "" },
+    { titulo: "IA para Educação", imagem: "img/certs/ia-educacao.webp", emissor: "Programa SCTEC", tipo: "Curso", horas: 2, data: "Ago 2026", link: "" },
+    { titulo: "IA para Recursos Humanos", imagem: "img/certs/ia-rh.webp", emissor: "Programa SCTEC", tipo: "Curso", horas: 2, data: "Ago 2026", link: "" },
   ],
   conquistas: [],     // ex.: { titulo: "Prêmio X", descricao: "2026" }
 

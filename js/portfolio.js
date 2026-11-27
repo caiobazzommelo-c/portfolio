@@ -25,7 +25,7 @@
     }
     if (p.imagem) return el("img", { attrs: { src: p.imagem, alt: "Tela do projeto " + p.titulo, loading: "lazy" } });
     const mock = el("div", { cls: "mock" }, [
-      el("div", { cls: "mock__bar" }, [el("i"), el("i"), el("i"), el("span", { text: p.slug + ".app" })]),
+      el("div", { cls: "mock__bar" }, [el("i"), el("i"), el("i")]),
       el("div", { cls: "mock__body" }, [
         el("div", { cls: "mock__mono", text: monogram(p.titulo) }),
         el("b", { text: p.titulo }),

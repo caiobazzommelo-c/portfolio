@@ -125,7 +125,7 @@
       heroTick = true;
       requestAnimationFrame(() => {
         const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.9)));
-        heroText.style.setProperty("--hero-p", p.toFixed(3));
+        heroText.closest(".hero").style.setProperty("--hero-p", p.toFixed(3)); // o texto e a seta de rolar herdam
         heroTick = false;
       });
     }, { passive: true });

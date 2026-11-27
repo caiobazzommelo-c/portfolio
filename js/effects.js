@@ -4,6 +4,28 @@
   const D = window.PORTFOLIO;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- Sempre abrir no início ----------
+     Um link copiado com "#portfolio" (ou a aba reaberta no celular) fazia o site
+     abrir no meio da página. Aqui o endereço é limpo e a página começa no topo. */
+  const SECTIONS = /^(home|sobre|portfolio|contato)$/;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (location.hash === "" || location.hash === "#" || SECTIONS.test(location.hash.slice(1))) {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo(0, 0);
+  }
+  // links do menu rolam até a seção sem colocar "#secao" no endereço
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1);
+    const detail = document.getElementById("detalhe");
+    if (!SECTIONS.test(id) || (detail && !detail.hidden)) return; // na página de projeto, o "Voltar" usa a rota normal
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  });
+
   /* ---------- Tela de carregamento ---------- */
   const LOADER_MIN_MS = 1000;
   const LOADER_MAX_MS = 2800;
@@ -181,7 +203,7 @@
 
   /* ---------- Menu: link ativo conforme a seção visível ---------- */
   function runNavSpy() {
-    const links = document.querySelectorAll(".nav__link");
+    const links = document.querySelectorAll(".nav__link, .dots a");
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
