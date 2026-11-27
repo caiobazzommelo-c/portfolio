@@ -1,0 +1,12 @@
+# Sistema
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Editores e ferramentas
+.vscode/
+.idea/
+.claude/
+
+# Nunca publicar: PDFs originais dos certificados (têm CPF e data de nascimento)
+*.pdf

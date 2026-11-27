@@ -1,0 +1,456 @@
+/* =====================================================================
+   Camada final de acabamento: menos brilho, mais precisão.
+   Ordem: base → menu → topo/crachá → seções → cartões → detalhes.
+   ===================================================================== */
+:root {
+  --bg: #05060a;
+  --ink: #eef1f6;
+  --ink-2: #a3abbb;
+  --ink-3: #6b7385;
+  --hair: rgba(255, 255, 255, 0.07);
+  --hair-2: rgba(255, 255, 255, 0.12);
+  --panel: rgba(255, 255, 255, 0.025);
+  --accent: #4f8cff;
+  --accent-2: #8ab4ff;
+  --grad: linear-gradient(92deg, #7aa7ff 0%, #b9c8ff 60%, #e7ecff 100%);
+}
+
+/* ---------- Base ---------- */
+body {
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(79, 140, 255, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 40%, rgba(79, 140, 255, 0.06), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* grade técnica bem sutil por trás de tudo */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 96px 96px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
+}
+/* nebulosas que derivam devagar (só transform: roda na GPU) */
+.nebula { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.nebula i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
+.nebula i:nth-child(1) { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(79, 140, 255, 0.16), transparent); animation: drift1 38s ease-in-out infinite alternate; }
+.nebula i:nth-child(2) { right: -30vmax; top: 10vh; background: radial-gradient(closest-side, rgba(124, 92, 255, 0.10), transparent); animation: drift2 46s ease-in-out infinite alternate; }
+.nebula i:nth-child(3) { left: 20vw; bottom: -45vmax; background: radial-gradient(closest-side, rgba(56, 189, 248, 0.08), transparent); animation: drift3 52s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-12vw, 16vh) scale(0.9); } }
+@keyframes drift3 { to { transform: translate(-10vw, -12vh) scale(1.1); } }
+/* grão de filme bem fino por trás do conteúdo */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* otimização: seções fora da tela só são desenhadas quando chegam perto */
+#portfolio, #contato, .footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+::selection { background: rgba(79, 140, 255, 0.35); color: #fff; }
+html { scrollbar-color: rgba(255, 255, 255, 0.18) transparent; scrollbar-width: thin; }
+.muted, .hero__bio { color: var(--ink-2); }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cursor-glow { background: radial-gradient(circle, rgba(79, 140, 255, 0.07), transparent 60%); }
+body.is-grabbing, body.is-grabbing * { cursor: grabbing !important; user-select: none; }
+
+/* ---------- Menu ---------- */
+/* Pílula de vidro: o glass.js liga a refração (classe .lg); sem ela, fica um vidro fosco. */
+.nav {
+  display: flex; align-items: center; gap: 0.35rem;
+  padding: 0.4rem 0.45rem 0.4rem 0.6rem;
+  background: rgba(14, 17, 26, 0.42);
+  border: 0;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.35),     /* luz batendo na borda de cima */
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.10),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+    inset 0 0 18px rgba(255, 255, 255, 0.04),
+    0 18px 40px -18px rgba(0, 0, 0, 0.85);
+}
+.lg .nav {
+  background: rgba(14, 17, 26, 0.3);
+  -webkit-backdrop-filter: url(#lgFilter) saturate(150%) brightness(1.08);
+  backdrop-filter: url(#lgFilter) saturate(150%) brightness(1.08);
+}
+.nav::before { /* brilho especular que acompanha a curva do vidro */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 15% -40%, rgba(255, 255, 255, 0.16), transparent 45%),
+    radial-gradient(90% 120% at 90% 140%, rgba(138, 180, 255, 0.10), transparent 50%);
+}
+.nav::after { content: none; }
+.nav.is-scrolled { background: rgba(14, 17, 26, 0.42); }
+.lg .nav.is-scrolled { background: rgba(14, 17, 26, 0.22); }
+.nav__brand {
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.02em;
+  padding: 0.4rem 0.6rem; border-radius: 999px; color: var(--ink); white-space: nowrap;
+  transition: background 0.25s;
+}
+.nav__brand i { font-style: normal; color: var(--accent); display: inline-block; transition: transform 0.5s var(--ease-back); }
+.nav__brand:hover { background: rgba(255, 255, 255, 0.05); }
+.nav__brand:hover i { transform: translateY(-3px) scale(1.3); }
+.nav__divider { width: 1px; height: 18px; background: var(--hair-2); margin: 0 0.15rem; }
+.nav__links { position: relative; display: flex; gap: 0.1rem; }
+.nav__link {
+  position: relative; z-index: 1; padding: 0.5rem 0.95rem; border-radius: 999px;
+  font-size: 0.84rem; font-weight: 600; color: rgba(238, 241, 246, 0.72);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  transition: color 0.25s;
+}
+.nav__link:hover { color: var(--ink); background: transparent; }
+.nav__link.is-active { color: #fff; }
+.nav__pill { /* gota de vidro mais clara sob o item ativo */
+  top: 0; bottom: 0; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  transition: none; will-change: transform; transform-origin: 50% 50%;
+}
+
+/* ---------- Topo: texto ao lado do crachá ---------- */
+.hero { position: relative; overflow: clip; }
+.hero__grid { grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(1.5rem, 4vw, 4rem); }
+.hero__title { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.8rem); letter-spacing: -0.045em; line-height: 1; }
+.hero__role { font-family: var(--mono); font-size: 0.95rem; font-weight: 500; color: var(--accent-2); }
+.hero__bio { max-width: 34rem; font-size: 1rem; }
+.findme > span { font-family: var(--mono); color: var(--ink-3); letter-spacing: 0.14em; }
+.badge-area { height: 540px; margin: 0; align-self: center; order: 0; }
+.badge-hint, .scroll-cue { display: none; }
+
+/* cordão + crachá (posição controlada pelo badge.js) */
+.lanyard { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.lanyard__rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* fita de tecido: base escura, costura tracejada nas bordas, miolo e um brilho suave do tecido */
+.lanyard__band, .lanyard__edge, .lanyard__core, .lanyard__sheen { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lanyard__band { stroke: #0a0f1c; stroke-width: 24; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
+.lanyard__edge { stroke: rgba(170, 196, 255, 0.38); stroke-width: 20; stroke-dasharray: 3 3; stroke-linecap: butt; }
+.lanyard__core { stroke: #14203a; stroke-width: 17; }
+.lanyard__sheen { stroke: rgba(255, 255, 255, 0.05); stroke-width: 6; }
+.lanyard__text { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: 0.3em; fill: #dbe4f5; dominant-baseline: middle; }
+
+.badge {
+  position: absolute; left: 0; top: 0; width: 232px;
+  transform-origin: 50% 0; pointer-events: auto; touch-action: none;
+  cursor: grab; will-change: transform; perspective: 900px;
+  --sx: 50%; --hue: 0deg;
+}
+.badge__shadow { /* sombra projetada no fundo, segue o crachá */
+  position: absolute; left: 0; top: 0; width: 232px; height: 330px; border-radius: 18px;
+  background: rgba(0, 0, 0, 0.55); filter: blur(22px); transform-origin: 50% 0;
+  pointer-events: none; will-change: transform;
+}
+.badge.is-drag { cursor: grabbing; }
+/* presilha de metal escovado com argola */
+.badge__clip {
+  position: relative; width: 38px; height: 26px; margin: 0 auto -9px; z-index: 2;
+  border-radius: 7px 7px 5px 5px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #f1f4f9 0%, #b7bfcd 45%, #7c8496 55%, #c9d0dc 100%);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.45), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.badge__clip i { position: absolute; left: 50%; top: 7px; width: 16px; height: 6px; margin-left: -8px; border-radius: 3px; background: #1d212a; box-shadow: inset 0 1px 2px #000; }
+.badge__ring {
+  position: absolute; left: 50%; top: -15px; width: 16px; height: 20px; margin-left: -8px;
+  border-radius: 50%; border: 3px solid #c3cad6; border-bottom-color: #7c8496;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.badge__flip { position: relative; transform-style: preserve-3d; transition: transform 0.08s linear; }
+.badge.is-flipped .badge__flip { transition: transform 0.7s var(--ease-back); }
+/* cartão de PVC: textura fosca, borda com espessura e verniz brilhante */
+.badge__card {
+  width: 232px; margin: 0; padding: 12px 14px 12px;
+  border-radius: 16px; border: 1px solid rgba(0, 0, 0, 0.22);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 28%),
+    radial-gradient(140% 80% at 0% 100%, rgba(79, 140, 255, 0.10), transparent 60%),
+    #efebe1;
+  color: #0d0f14;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 0 rgba(0, 0, 0, 0.08),
+    0 1px 0 #c9c3b5, 0 2px 0 #a8a294,
+    0 30px 60px -22px rgba(0, 0, 0, 0.8);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.badge__holo { /* selo holográfico: muda de cor conforme o crachá gira */
+  position: absolute; right: 22px; top: 196px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 5px),
+    conic-gradient(from var(--hue), #ff9ad5, #9ad0ff, #a7ffcf, #fff3a0, #ff9ad5);
+  filter: saturate(0.8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.25);
+  opacity: 0.85;
+}
+.badge__back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; background: #101319; color: #e9edf5; border-color: rgba(255, 255, 255, 0.1); }
+.badge__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.badge__hole { width: 40px; height: 7px; border-radius: 4px; background: rgba(0, 0, 0, 0.18); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+.badge__back .badge__hole { background: rgba(255, 255, 255, 0.08); }
+.badge__tag { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.12em; padding: 2px 6px; border-radius: 4px; background: #0d0f14; color: #ece8dd; }
+.badge__back .badge__tag { background: var(--accent); color: #fff; }
+.badge__id { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.08em; opacity: 0.55; }
+.badge__title { font-size: 1.85rem; letter-spacing: -0.04em; margin: 2px 0 8px; }
+.badge__photo { height: 158px; border-radius: 8px; background: #1b2233; }
+.badge__side { right: 6px; top: 78px; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.14em; opacity: 0.75; }
+.badge__name { font-family: var(--mono); letter-spacing: 0.08em; border-radius: 4px; }
+.badge__foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 10px; font-size: 0.95rem; letter-spacing: -0.01em; }
+.badge__back .badge__foot { margin-top: auto; font-family: var(--mono); font-size: 0.62rem; }
+.badge__bars { width: 54px; height: 16px; opacity: 0.8;
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 5px, transparent 5px 6px, currentColor 6px 7px, transparent 7px 9px); }
+.badge__back-title { margin: 14px 0 12px; font-weight: 800; font-size: 1.05rem; line-height: 1.25; letter-spacing: -0.02em; }
+.badge__back-note { margin-top: 12px; font-family: var(--mono); font-size: 0.6rem; line-height: 1.5; color: #8b93a7; }
+.badge__qr { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; width: 132px; padding: 8px; border-radius: 8px; background: #e9edf5; }
+.badge__qr i { aspect-ratio: 1; border-radius: 1px; }
+.badge__qr i.on { background: #0d0f14; }
+.badge__shine {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; transform: none; animation: none;
+  background: linear-gradient(115deg, transparent calc(var(--sx) - 18%), rgba(255, 255, 255, 0.45) var(--sx), transparent calc(var(--sx) + 18%));
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- Crachá: detalhes de cartão de verdade ---------- */
+/* guilhoché: linhas finas de segurança no fundo do cartão */
+.badge__front::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5;
+  background:
+    repeating-radial-gradient(circle at 110% -10%, transparent 0 7px, rgba(79, 140, 255, 0.07) 7px 8px),
+    repeating-radial-gradient(circle at -10% 110%, transparent 0 9px, rgba(13, 15, 20, 0.05) 9px 10px);
+}
+.badge__front > * { position: relative; z-index: 1; }
+.badge__front > .badge__shine { position: absolute; z-index: 3; }
+.badge__front > .badge__holo { position: absolute; z-index: 2; }
+.badge__front > .badge__side { position: absolute; }
+/* cantos de leitura em volta da foto */
+.badge__photo::after {
+  content: ""; position: absolute; inset: 6px; z-index: 2; pointer-events: none;
+  --c: rgba(255, 255, 255, 0.85);
+  background:
+    linear-gradient(var(--c), var(--c)) left top / 12px 1.5px, linear-gradient(var(--c), var(--c)) left top / 1.5px 12px,
+    linear-gradient(var(--c), var(--c)) right top / 12px 1.5px, linear-gradient(var(--c), var(--c)) right top / 1.5px 12px,
+    linear-gradient(var(--c), var(--c)) left bottom / 12px 1.5px, linear-gradient(var(--c), var(--c)) left bottom / 1.5px 12px,
+    linear-gradient(var(--c), var(--c)) right bottom / 12px 1.5px, linear-gradient(var(--c), var(--c)) right bottom / 1.5px 12px;
+  background-repeat: no-repeat;
+}
+/* linha de varredura que passa pela foto de tempos em tempos */
+.badge__photo::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(138, 180, 255, 0.28) 85%, rgba(200, 220, 255, 0.7) 100%);
+  transform: translateY(-110%); animation: badgeScan 5.5s var(--ease) 2s infinite;
+}
+@keyframes badgeScan { 0%, 70% { transform: translateY(-110%); } 100% { transform: translateY(360%); } }
+
+.badge__meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.badge__chip { /* chip dourado de cartão inteligente */
+  flex: none; width: 26px; height: 20px; border-radius: 4px; position: relative;
+  background: linear-gradient(135deg, #f6e3a1, #c79a3c 45%, #f2d27a 60%, #a87a26);
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 10, 0.45), 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+.badge__chip i { position: absolute; inset: 4px 5px; border-radius: 2px;
+  background:
+    linear-gradient(rgba(90, 60, 10, 0.55), rgba(90, 60, 10, 0.55)) center / 100% 1px no-repeat,
+    linear-gradient(rgba(90, 60, 10, 0.55), rgba(90, 60, 10, 0.55)) center / 1px 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 10, 0.5);
+}
+.badge__field { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.badge__field small { font-family: var(--mono); font-size: 0.42rem; letter-spacing: 0.14em; opacity: 0.55; }
+.badge__field b { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.04em; white-space: nowrap; }
+.badge__nfc { margin-left: auto; position: relative; width: 14px; height: 16px; opacity: 0.6; }
+.badge__nfc i { position: absolute; top: 50%; left: 0; border: 1.5px solid currentColor; border-left: 0; border-top-color: transparent; border-bottom-color: transparent; border-radius: 50%; transform: translateY(-50%); }
+.badge__nfc i:nth-child(1) { width: 5px; height: 6px; }
+.badge__nfc i:nth-child(2) { width: 10px; height: 11px; left: -2px; }
+.badge__nfc i:nth-child(3) { width: 15px; height: 16px; left: -4px; }
+.badge__micro { /* microtexto de segurança na borda de baixo */
+  display: block; margin: 6px -14px -12px; padding: 2px 0; overflow: hidden; white-space: nowrap;
+  font-family: var(--mono); font-size: 0.38rem; letter-spacing: 0.18em; color: rgba(13, 15, 20, 0.45);
+  background: rgba(13, 15, 20, 0.05); border-top: 1px solid rgba(13, 15, 20, 0.08);
+}
+.badge__stripe { /* tarja magnética do verso */
+  display: block; height: 26px; margin: 4px -14px 0;
+  background: linear-gradient(180deg, #1b1d22, #0b0c0f 40%, #23262d);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Seções ---------- */
+.sec-title { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); letter-spacing: -0.04em; margin-bottom: 3.2rem; }
+
+/* ---------- Botões ---------- */
+.btn { border-radius: 10px; font-weight: 600; letter-spacing: -0.005em; }
+.btn--primary { background: #f2f5fa; color: #07080c; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 10px 30px -12px rgba(79, 140, 255, 0.6); }
+.btn--primary:hover { background: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 14px 36px -12px rgba(79, 140, 255, 0.8); }
+.btn--ghost { background: transparent; border-color: var(--hair-2); color: var(--ink); }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.22); }
+.btn span[aria-hidden] { display: inline-block; transition: transform 0.35s var(--ease); }
+.btn:hover span[aria-hidden] { transform: translateX(3px); }
+.icon-btn { border-radius: 10px; background: transparent; border-color: var(--hair-2); }
+
+/* ---------- Abas ---------- */
+.tabs { background: rgba(255, 255, 255, 0.02); border-color: var(--hair); border-radius: 12px; }
+.tab { font-size: 0.85rem; font-weight: 500; color: var(--ink-2); padding: 0.65rem 1.1rem; }
+.tab.is-active { color: #07080c; }
+.tabs__pill { background: #f2f5fa; box-shadow: 0 8px 24px -10px rgba(79, 140, 255, 0.6); border-radius: 8px; }
+.tab__count { margin-left: 0.35rem; font-family: var(--mono); font-size: 0.62rem; opacity: 0.55; vertical-align: super; }
+/* celular: as três abas cabem numa linha só */
+@media (max-width: 480px) {
+  .tabs { flex-wrap: nowrap; max-width: 100%; }
+  .tab { padding: 0.6rem 0.7rem; font-size: 0.78rem; white-space: nowrap; }
+  .tab__count { margin-left: 0.2rem; }
+}
+
+/* ---------- Cartões ---------- */
+.card { background: var(--panel); border-color: var(--hair); border-radius: 16px; }
+.card:hover { border-color: var(--hair-2); box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
+.spot::before { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(138, 180, 255, 0.09), transparent 60%); }
+.project { padding: 0.75rem; }
+.project h3 { font-size: 1.15rem; letter-spacing: -0.02em; }
+.project__img { border-radius: 10px; border: 1px solid var(--hair); }
+.project__cat { font-family: var(--mono); font-weight: 500; font-size: 0.64rem; letter-spacing: 0.06em; background: rgba(5, 6, 10, 0.75); }
+.project:hover { box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
+.project:hover .project__btn { background: var(--ink); color: #07080c; }
+.mock__mono {
+  font-family: var(--mono); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.04em;
+  width: 64px; height: 64px; display: grid; place-items: center; border-radius: 16px;
+  color: #fff; background: color-mix(in srgb, var(--c) 30%, #0b0f1a); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--c) 70%, transparent);
+  transition: transform 0.6s var(--ease-back);
+}
+.project:hover .mock__mono { transform: translateY(-4px) rotate(-4deg); }
+.detail__img .mock__mono { width: 96px; height: 96px; font-size: 2.4rem; }
+.cert2__type { background: transparent; border-color: var(--hair-2); color: var(--ink-2); }
+.tech img { filter: grayscale(0.35) brightness(0.95); transition: filter 0.4s, transform 0.4s var(--ease); }
+.tech:hover img { filter: none; }
+img[src*="/github/"] { filter: invert(1) grayscale(1); }
+
+/* ---------- Sobre ---------- */
+.about__ring { opacity: 0.55; }
+.about__photo { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9); filter: saturate(0.92); }
+.about__txt strong { color: var(--ink); font-weight: 600; }
+
+/* Lente de código: um terminal aparece onde o mouse/dedo passa (posição vem do code-lens.js) */
+.about__photo { position: relative; cursor: text; --ax: 50%; --ay: 40%; --ar: 0px; }
+.code-lens {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--ar) at var(--ax) var(--ay), #000 78%, transparent 100%);
+  mask-image: radial-gradient(circle var(--ar) at var(--ax) var(--ay), #000 78%, transparent 100%);
+}
+.code-hud {
+  position: absolute; left: var(--ax); top: var(--ay); width: calc(var(--ar) * 2); height: calc(var(--ar) * 2);
+  transform: translate(-50%, -50%); pointer-events: none; opacity: 0; border-radius: 50%;
+  border: 1px solid rgba(126, 231, 135, 0.55);
+  box-shadow: 0 0 26px rgba(86, 211, 100, 0.25), inset 0 0 30px rgba(86, 211, 100, 0.12);
+}
+.code-hud i { /* marcas girando na borda da lente */
+  position: absolute; inset: 6px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(126, 231, 135, 0.7) 0 1.5deg, transparent 1.5deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(circle, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  animation: hudSpin 9s linear infinite;
+}
+@keyframes hudSpin { to { transform: rotate(360deg); } }
+
+/* ---------- Contato e rodapé ---------- */
+.cta { background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)); border-color: var(--hair); }
+.footer { background: transparent; border-top-color: var(--hair); }
+
+/* ---------- Pequenos segredos ---------- */
+.click-ring {
+  position: fixed; z-index: 95; width: 10px; height: 10px; margin: -5px 0 0 -5px; pointer-events: none;
+  border-radius: 50%; border: 1px solid rgba(138, 180, 255, 0.7);
+  animation: clickRing 0.6s var(--ease) forwards;
+}
+@keyframes clickRing { to { transform: scale(5); opacity: 0; } }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 96; transform: translate(-50%, 20px); opacity: 0;
+  padding: 0.7rem 1rem; border-radius: 12px; font-family: var(--mono); font-size: 0.78rem; color: var(--ink);
+  background: rgba(10, 12, 18, 0.9); border: 1px solid var(--hair-2); backdrop-filter: blur(10px);
+  transition: opacity 0.35s, transform 0.5s var(--ease);
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.wave-char { display: inline-block; transition: transform 0.4s var(--ease-back); }
+
+/* ---------- Animações extras ---------- */
+/* brilho que atravessa os textos em gradiente de tempos em tempos */
+.grad {
+  background-image: linear-gradient(100deg, #7aa7ff 0%, #b9c8ff 38%, #ffffff 50%, #b9c8ff 62%, #e7ecff 100%);
+  background-size: 250% 100%; background-position: 100% 0;
+  animation: gradShine 7s ease-in-out 1.5s infinite;
+}
+@keyframes gradShine { 0%, 55% { background-position: 100% 0; } 100% { background-position: -40% 0; } }
+
+/* linha que se desenha embaixo do título quando a seção aparece */
+.sec-title { position: relative; }
+.sec-title::after {
+  content: ""; position: absolute; left: 50%; bottom: -1rem; width: 72px; height: 2px; margin-left: -36px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform: scaleX(0); transition: transform 1.1s var(--ease) 0.35s;
+}
+.sec-title.is-in::after { transform: scaleX(1); }
+
+/* borda de luz girando em volta do cartão ao passar o mouse */
+.project::after, .cert2::after, .social::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--ang), transparent 0 68%, rgba(138, 180, 255, 0.95) 84%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.4s; animation: ring 2.8s linear infinite paused;
+}
+.project:hover::after, .cert2:hover::after, .social:hover::after { opacity: 1; animation-play-state: running; }
+.project, .cert2, .social { position: relative; }
+
+/* ícones de tecnologia flutuando em ritmos diferentes */
+.techs .tech { animation: techFloat 6s ease-in-out infinite; }
+.techs .tech:nth-child(3n + 2) { animation-delay: -2s; animation-duration: 7s; }
+.techs .tech:nth-child(3n) { animation-delay: -4s; animation-duration: 6.5s; }
+@keyframes techFloat { 50% { translate: 0 -6px; } }
+
+/* reflexo que corre pelo botão */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-20deg);
+}
+.btn:hover::after { transition: transform 0.8s var(--ease); transform: skewX(-20deg) translateX(420%); }
+.btn--primary::after { background: linear-gradient(100deg, transparent, rgba(79, 140, 255, 0.3), transparent); }
+
+/* palavras do texto "Sobre" aparecendo uma a uma (o motion.js separa as palavras) */
+.about__txt .w { display: inline-block; opacity: 0; transform: translateY(0.55em); transition: opacity 0.5s, transform 0.7s var(--ease); transition-delay: calc(var(--i) * 9ms); }
+.about__txt.is-in .w { opacity: 1; transform: none; }
+
+/* topo: o texto sobe e esmaece um pouco ao rolar (o motion.js define --hero-p de 0 a 1) */
+.hero__text { transform: translateY(calc(var(--hero-p, 0) * -60px)); opacity: calc(1 - var(--hero-p, 0) * 0.6); will-change: transform, opacity; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr) 240px; }
+  .badge-area { order: 0; height: 460px; margin: 0; }
+  .badge, .badge__card, .badge__shadow { width: 196px; }
+  .badge__shadow { height: 290px; }
+  .badge__holo { top: 166px; right: 20px; width: 22px; height: 22px; }
+  .badge__title { font-size: 1.55rem; }
+  .badge__photo { height: 128px; }
+  .badge__field b { font-size: 0.5rem; }
+  .badge__meta { gap: 6px; }
+}
+@media (max-width: 600px) {
+  .hero { padding-top: 5.5rem; }
+  .hero__grid { grid-template-columns: 1fr; }
+  .badge-area { order: -1; height: 400px; }
+  .nav__brand, .nav__divider { display: none; }
+}
+@media (max-width: 370px) {
+  .nav { padding: 0.35rem; }
+  .nav__link { padding: 0.5rem 0.7rem; font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge.is-flipped .badge__flip { transition: none; }
+  .nebula i, .code-hud i, .grad, .techs .tech, .badge__photo::before { animation: none; }
+  .about__txt .w { opacity: 1; transform: none; transition: none; }
+  .hero__text { transform: none; opacity: 1; }
+  .click-ring { display: none; }
+}
