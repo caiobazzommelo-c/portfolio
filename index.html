@@ -6,16 +6,25 @@
   <title>Caio Bazzo Melo | Portfólio</title>
   <meta name="description" content="Portfólio de Caio Bazzo Melo: desenvolvimento de sistemas, sites e automações.">
   <meta name="theme-color" content="#04060d">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <!-- Prévia ao compartilhar o link (WhatsApp, LinkedIn, Instagram) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Caio Bazzo Melo | Desenvolvedor de Sistemas">
+  <meta property="og:description" content="Sites, sistemas e automações. Estudante do Técnico em Desenvolvimento de Sistemas do SENAI, aberto a estágio e vaga júnior.">
+  <meta property="og:image" content="img/caio.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="image" href="img/caio.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/sections.css">
-  <link rel="stylesheet" href="css/motion.css">
-  <link rel="stylesheet" href="css/refine.css">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/sections.css?v=8">
+  <link rel="stylesheet" href="css/motion.css?v=8">
+  <link rel="stylesheet" href="css/refine.css?v=8">
 </head>
 <body class="is-loading">
+  <a class="skip" href="#sobre">Pular para o conteúdo</a>
   <!-- Tela de carregamento -->
   <div id="loader" class="loader" role="status" aria-live="polite">
     <div class="loader__num"><span id="loaderNum">0</span><em>%</em></div>
@@ -39,6 +48,14 @@
       <a href="#portfolio" class="nav__link" data-sec="portfolio">Portfólio</a>
       <a href="#contato" class="nav__link" data-sec="contato">Contato</a>
     </div>
+  </nav>
+
+  <!-- Índice lateral das seções (computador) -->
+  <nav class="dots" aria-label="Seções">
+    <a href="#home" data-sec="home"><span>Início</span></a>
+    <a href="#sobre" data-sec="sobre"><span>Sobre</span></a>
+    <a href="#portfolio" data-sec="portfolio"><span>Portfólio</span></a>
+    <a href="#contato" data-sec="contato"><span>Contato</span></a>
   </nav>
 
   <main id="site">
@@ -75,30 +92,37 @@
         </svg>
         <div class="badge__shadow" id="badgeShadow"></div>
         <div class="badge" id="badge">
-          <div class="badge__clip"><span class="badge__ring"></span><i></i></div>
+          <div class="badge__clip"><span class="badge__buckle"><i></i></span><span class="badge__ring"></span><i></i></div>
           <div class="badge__flip" id="badgeFlip">
+            <span class="badge__sleeve badge__sleeve--front" aria-hidden="true"></span>
+            <span class="badge__sleeve badge__sleeve--back" aria-hidden="true"></span>
             <div class="badge__card badge__front" id="badgeCard">
               <span class="badge__shine" id="badgeShine"></span>
-              <span class="badge__holo" aria-hidden="true"></span>
-              <div class="badge__head"><span class="badge__tag" data-bind="cracha.etiqueta"></span><span class="badge__hole"></span><span class="badge__id">ID 2026</span></div>
+              <span class="badge__hazard badge__hazard--left" aria-hidden="true"></span>
+              <div class="badge__head">
+                <span class="badge__hole"></span>
+                <span class="badge__seal" aria-hidden="true"><b>CB</b><svg viewBox="0 0 40 40"><defs><path id="sealPath" d="M20 20 m-15 0 a15 15 0 1 1 30 0 a15 15 0 1 1 -30 0"/></defs><text><textPath href="#sealPath">DEV · SISTEMAS · 2026 · DEV · SISTEMAS · </textPath></text></svg></span>
+              </div>
               <div class="badge__title" data-bind="cracha.titulo"></div>
               <div class="badge__photo" data-photo></div>
               <div class="badge__side" data-bind="cracha.lateral"></div>
               <div class="badge__name" data-bind="nome"></div>
               <div class="badge__meta" aria-hidden="true">
-                <span class="badge__chip"><i></i></span>
                 <span class="badge__field"><small>SETOR</small><b>SISTEMAS</b></span>
-                <span class="badge__field"><small>VALIDADE</small><b>12/27</b></span>
                 <span class="badge__nfc"><i></i><i></i><i></i></span>
               </div>
               <div class="badge__foot"><span>PORTFOLIO</span><span class="badge__bars" aria-hidden="true"></span></div>
               <span class="badge__micro" aria-hidden="true">CAIOBAZZO · DEV · SENAI · CAIOBAZZO · DEV · SENAI · CAIOBAZZO · DEV · SENAI ·</span>
             </div>
             <div class="badge__card badge__back">
-              <div class="badge__head"><span class="badge__tag">ACESSO</span><span class="badge__hole"></span><span class="badge__id">VERSO</span></div>
-              <span class="badge__stripe" aria-hidden="true"></span>
+              <span class="badge__hazard badge__hazard--left" aria-hidden="true"></span>
+              <span class="badge__hazard badge__hazard--right" aria-hidden="true"></span>
+              <div class="badge__head"><span class="badge__tag">ESCANEIE</span><span class="badge__hole"></span><span class="badge__id">VERSO</span></div>
+              <div class="badge__panel">
+                <p class="badge__panel-title">CONECTE-SE<small>REDES E PROJETOS</small></p>
+                <div class="badge__qr" id="badgeQr"></div>
+              </div>
               <p class="badge__back-title">Disponível para estágio e vaga júnior</p>
-              <div class="badge__qr" id="badgeQr"></div>
               <p class="badge__back-note">Você achou o verso. Dois cliques para voltar.</p>
               <div class="badge__foot"><span data-bind="marca"></span><span class="badge__bars" aria-hidden="true"></span></div>
             </div>
@@ -181,19 +205,19 @@
       </div>
     </div>
     <div class="container footer__bottom">
-      <span>© <span id="ano"></span> <span data-bind="nome"></span>. Todos os direitos reservados.</span>
+      <span>© <span id="ano"></span> <span data-bind="nome"></span></span>
       <a href="#home" class="totop">Voltar ao topo ↑</a>
     </div>
   </footer>
 
-  <script src="js/data.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/code-lens.js"></script>
-  <script src="js/effects.js"></script>
-  <script src="js/badge.js"></script>
-  <script src="js/portfolio.js"></script>
-  <script src="js/motion.js"></script>
-  <script src="js/easter.js"></script>
-  <script src="js/glass.js"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/ui.js?v=8"></script>
+  <script src="js/code-lens.js?v=8"></script>
+  <script src="js/effects.js?v=8"></script>
+  <script src="js/badge.js?v=8"></script>
+  <script src="js/portfolio.js?v=8"></script>
+  <script src="js/motion.js?v=8"></script>
+  <script src="js/easter.js?v=8"></script>
+  <script src="js/glass.js?v=8"></script>
 </body>
 </html>
