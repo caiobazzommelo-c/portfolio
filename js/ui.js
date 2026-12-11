@@ -55,11 +55,12 @@
       '<path fill="#fff" d="' + ICONS.tiktok + '"/></g>',
     whatsapp:
       '<rect width="24" height="24" rx="6" fill="#25d366"/>' +
-      // balão de conversa (contorno branco com a pontinha embaixo à esquerda)
-      '<path fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" ' +
-      'd="M6.3 17.6 5.4 20.6 8.5 19.8A8 8 0 1 0 6.3 17.6Z"/>' +
-      // telefone dentro do balão
-      '<path fill="#fff" d="M9.4 8.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.3.6.8 1.2 1.3 1.6.5.4 1 .7 1.6.9.2.1.4 0 .5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .4-.1 1-.6 1.4-.5.4-1.3.6-2.2.3-1.1-.3-2.2-.9-3.2-1.8-.9-.9-1.6-1.9-2-2.9-.3-.9-.1-1.8.4-2.4Z"/>',
+      // balão: disco branco + pontinha embaixo à esquerda, "furado" por um disco verde (contorno grosso e liso)
+      '<circle cx="12" cy="11.6" r="7.4" fill="#fff"/>' +
+      '<path fill="#fff" d="M5.9 15.2 4.5 19.7 9 18.4Z"/>' +
+      '<circle cx="12" cy="11.6" r="5.9" fill="#25d366"/>' +
+      // telefone cheio, com o fone virado como no logo
+      '<path fill="#fff" transform="translate(7.55 7.15) scale(0.37)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>',
   };
 
   /** @param {string} tipo @returns {SVGElement} */
