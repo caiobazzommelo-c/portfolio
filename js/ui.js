@@ -53,6 +53,13 @@
       '<path transform="translate(-0.9 -0.7)" fill="#25f4ee" d="' + ICONS.tiktok + '"/>' +
       '<path transform="translate(0.9 0.7)" fill="#fe2c55" d="' + ICONS.tiktok + '"/>' +
       '<path fill="#fff" d="' + ICONS.tiktok + '"/></g>',
+    whatsapp:
+      '<rect width="24" height="24" rx="6" fill="#25d366"/>' +
+      // balão de conversa (contorno branco com a pontinha embaixo à esquerda)
+      '<path fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" ' +
+      'd="M6.3 17.6 5.4 20.6 8.5 19.8A8 8 0 1 0 6.3 17.6Z"/>' +
+      // telefone dentro do balão
+      '<path fill="#fff" d="M9.4 8.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.3.6.8 1.2 1.3 1.6.5.4 1 .7 1.6.9.2.1.4 0 .5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .4-.1 1-.6 1.4-.5.4-1.3.6-2.2.3-1.1-.3-2.2-.9-3.2-1.8-.9-.9-1.6-1.9-2-2.9-.3-.9-.1-1.8.4-2.4Z"/>',
   };
 
   /** @param {string} tipo @returns {SVGElement} */

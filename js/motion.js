@@ -119,16 +119,26 @@
 
     /* ---------- Topo: o texto sobe e esmaece conforme a página rola ---------- */
     const heroText = document.querySelector(".hero__text");
-    let heroTick = false;
+    const heroEl = heroText && heroText.closest(".hero");
+    let heroTick = false, heroY = 0;
     window.addEventListener("scroll", () => {
-      if (heroTick || !heroText) return;
+      if (!heroEl) return;
+      heroY = window.scrollY; // lido aqui, no evento, e não dentro do quadro de animação
+      if (heroTick) return;
       heroTick = true;
       requestAnimationFrame(() => {
-        const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.9)));
-        heroText.closest(".hero").style.setProperty("--hero-p", p.toFixed(3)); // o texto e a seta de rolar herdam
+        const p = Math.min(1, Math.max(0, heroY / (window.innerHeight * 0.9)));
+        heroEl.style.setProperty("--hero-p", p.toFixed(3)); // o texto e a seta de rolar herdam
         heroTick = false;
       });
     }, { passive: true });
+  }
+
+  const heroSection = document.querySelector(".hero");
+  if (heroSection) {
+    new IntersectionObserver((entries) => {
+      heroSection.classList.toggle("is-off", !entries[0].isIntersecting);
+    }).observe(heroSection);
   }
 
   if (reduce || !finePointer) return; // o resto depende de mouse e de movimento
@@ -136,13 +146,19 @@
   /* ---------- Brilho que segue o cursor ---------- */
   const glow = document.getElementById("cursorGlow");
   let gx = window.innerWidth / 2, gy = window.innerHeight / 2, tx = gx, ty = gy;
-  window.addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; glow.classList.add("is-on"); }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => glow.classList.remove("is-on"));
-  (function follow() {
+  let glowRaf = 0;
+  function follow() {
     gx += (tx - gx) * GLOW_EASE; gy += (ty - gy) * GLOW_EASE;
     glow.style.transform = "translate(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px)";
-    requestAnimationFrame(follow);
-  })();
+    // parado: o laço dorme até o mouse mexer de novo
+    glowRaf = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5 ? requestAnimationFrame(follow) : 0;
+  }
+  window.addEventListener("pointermove", (e) => {
+    tx = e.clientX; ty = e.clientY; glow.classList.add("is-on");
+    if (!glowRaf) glowRaf = requestAnimationFrame(follow);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => glow.classList.remove("is-on"));
+  follow();
 
   /* ---------- Holofote e inclinação 3D (delegado) ---------- */
   let tilted = null;

@@ -13,6 +13,9 @@
   const core = document.getElementById("ropeCore");
   const sheen = document.getElementById("ropeSheen");
   const shadow = document.getElementById("badgeShadow");
+  // só estas peças usam a luz (--sx): mudar a variável nelas evita recalcular o crachá inteiro a cada quadro
+  const lit = Array.from(badge.querySelectorAll(".badge__shine, .badge__sleeve"));
+  let lastLight = "";
   if (!hero || !slot || !badge) return;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,8 +50,10 @@
   function heroBox() { return hero.getBoundingClientRect(); }
 
   /** Calcula âncora e comprimento a partir do espaço reservado no layout. */
+  let heroW = 0, heroH = 0, badgeW = 232, lastD = "";
   function measure() {
     const h = heroBox(), s = slot.getBoundingClientRect();
+    heroW = h.width; heroH = h.height; badgeW = badge.offsetWidth || badgeW;
     const old = { ...anchor };
     anchor = { x: s.left - h.left + s.width / 2, y: -40 };
     ropeLen = Math.max(170, Math.min(440, s.top - h.top + s.height * 0.08 + 40));
@@ -69,7 +74,6 @@
   }
 
   function step(dt) {
-    const h = heroBox();
     const last = POINTS - 1;
     simTime += dt;
     // brisa: duas ondas lentas somadas, mais forte na ponta do cordão
@@ -117,7 +121,7 @@
       pts[0].x = anchor.x; pts[0].y = anchor.y;
     }
     // não deixa o crachá sair da área do topo
-    const W = h.width, H = h.height;
+    const W = heroW, H = heroH;
     for (let i = 1; i < POINTS; i++) {
       const p = pts[i];
       p.x = Math.max(20, Math.min(W - 20, p.x));
@@ -136,8 +140,9 @@
   }
 
   function render() {
+    // só reescreve o cordão quando ele de fato mudou de forma
     const d = ropePathD();
-    for (const el of [band, edge, core, sheen, pathDef]) if (el) el.setAttribute("d", d);
+    if (d !== lastD) { lastD = d; for (const el of [band, edge, core, sheen, pathDef]) if (el) el.setAttribute("d", d); }
     const l = pts[POINTS - 1], b = pts[POINTS - 3];
     const ropeAngle = (-Math.atan2(l.x - b.x, l.y - b.y) * 180) / Math.PI;
     // o crachá segue o cordão com um pouco de atraso (inércia)
@@ -147,12 +152,12 @@
     const spin = Math.max(-55, Math.min(55, vx * 2.2));
     // inclina para frente/trás conforme sobe e desce (suavizado)
     tiltX += (Math.max(-25, Math.min(25, -vy * 1.6)) - tiltX) * 0.2;
-    const bx = l.x - badge.offsetWidth / 2, by = l.y - 6;
+    const bx = l.x - badgeW / 2, by = l.y - 6;
     badge.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px) rotate(" + cardAngle.toFixed(2) + "deg)";
     flip.style.transform = "rotateX(" + tiltX.toFixed(1) + "deg) rotateY(" + ((flipped ? 180 : 0) + spin).toFixed(1) + "deg)";
     const light = 50 + spin * 1.4 + cardAngle;
-    badge.style.setProperty("--sx", light.toFixed(1) + "%");
-    badge.style.setProperty("--hue", ((spin * 4 + cardAngle * 6 + tiltX * 5) % 360).toFixed(0) + "deg");
+    const lightPct = light.toFixed(0) + "%";
+    if (lightPct !== lastLight) { lastLight = lightPct; for (const n of lit) n.style.setProperty("--sx", lightPct); }
     if (shadow) {
       // a sombra fica atrás e abaixo, mais longe e difusa quando o crachá se afasta do centro
       const off = 26 + Math.abs(cardAngle) * 0.6;

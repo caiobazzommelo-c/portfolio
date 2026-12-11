@@ -75,12 +75,19 @@
     let w = 0, h = 0, stars = [], meteors = [];
     let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2, mox = 0, moy = 0;
     let hasMouse = false; // constelações só com mouse (no celular não há cursor parado)
+    // posição da rolagem guardada no evento de rolagem: ler window.scrollY dentro do desenho
+    // obrigaria o navegador a recalcular o layout da página a cada quadro
+    let scrollPos = window.scrollY;
+    window.addEventListener("scroll", () => { scrollPos = window.scrollY; }, { passive: true });
     window.addEventListener("pointermove", (e) => { mouseX = e.clientX; mouseY = e.clientY; hasMouse = e.pointerType === "mouse"; }, { passive: true });
     // segredo: "velocidade de dobra" (disparado pelo easter.js)
     const WARP_MS = 2400;
     let warpStart = -1e9;
     if (!reduce) document.addEventListener("stars:warp", () => { warpStart = performance.now(); });
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // 1,5x é nítido para pontinhos de luz e desenha ~44% menos pixels que 2x em telas retina
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ALPHA_LEVELS = 8;        // degraus de brilho usados para agrupar as estrelas
+    const buckets = Array.from({ length: ALPHA_LEVELS * 2 }, () => []); // brancas + azuladas
 
     function resize() {
       w = window.innerWidth; h = window.innerHeight;
@@ -99,7 +106,7 @@
 
     function draw() {
       ctx.clearRect(0, 0, w, h);
-      const scroll = window.scrollY;
+      const scroll = scrollPos;
       // paralaxe suave com o mouse
       mox += ((mouseX - w / 2) - mox) * 0.04;
       moy += ((mouseY - h / 2) - moy) * 0.04;
@@ -107,22 +114,37 @@
       const warp = wt >= 0 && wt < 1 ? Math.sin(Math.PI * wt) : 0;
       const cx = w / 2, cy = h / 2;
       near.length = 0;
+      // as estrelas são agrupadas por cor e brilho: cada grupo vira um único desenho
+      // (cerca de 16 pinturas por quadro em vez de uma por estrela)
+      for (const b of buckets) b.length = 0;
       for (const s of stars) {
         s.a += s.s; const alpha = 0.35 + Math.abs(Math.sin(s.a)) * 0.65;
         const x = (((s.x - mox * s.depth * 0.05) % w) + w) % w;
         const y = (((s.y - scroll * s.depth - moy * s.depth * 0.05) % h) + h) % h;
-        ctx.globalAlpha = alpha; ctx.fillStyle = s.blue ? "#bcd4ff" : "#fff";
         if (warp > 0.01) {
           const dx = x - cx, dy = y - cy;
           s.x += dx * 0.05 * warp; s.y += dy * 0.05 * warp;
-          ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = s.r * 1.4;
+          ctx.globalAlpha = alpha; ctx.strokeStyle = s.blue ? "#bcd4ff" : "#fff"; ctx.lineWidth = s.r * 1.4;
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dx * 0.22 * warp, y - dy * 0.22 * warp); ctx.stroke();
           continue;
         }
-        // estrelas minúsculas viram um quadradinho (bem mais barato que um círculo)
-        if (s.r < 0.8) ctx.fillRect(x - s.r, y - s.r, s.r * 2, s.r * 2);
-        else { ctx.beginPath(); ctx.arc(x, y, s.r, 0, Math.PI * 2); ctx.fill(); }
+        const level = Math.min(ALPHA_LEVELS - 1, Math.floor(((alpha - 0.35) / 0.65) * ALPHA_LEVELS));
+        buckets[(s.blue ? ALPHA_LEVELS : 0) + level].push(x, y, s.r);
         if (hasMouse && Math.abs(x - mouseX) < LINK_RADIUS && Math.abs(y - mouseY) < LINK_RADIUS) near.push(x, y);
+      }
+      for (let i = 0; i < buckets.length; i++) {
+        const b = buckets[i];
+        if (!b.length) continue;
+        ctx.globalAlpha = 0.35 + (((i % ALPHA_LEVELS) + 0.5) / ALPHA_LEVELS) * 0.65;
+        ctx.fillStyle = i >= ALPHA_LEVELS ? "#bcd4ff" : "#fff";
+        ctx.beginPath();
+        for (let j = 0; j < b.length; j += 3) {
+          const x = b[j], y = b[j + 1], r = b[j + 2];
+          // estrelas minúsculas viram um quadradinho; as maiores, um círculo
+          if (r < 0.8) ctx.rect(x - r, y - r, r * 2, r * 2);
+          else { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+        }
+        ctx.fill();
       }
       // constelação: liga as estrelas próximas do cursor
       if (near.length > 2 && warp < 0.01) {

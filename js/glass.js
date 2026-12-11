@@ -13,7 +13,7 @@
   const STRENGTH = 20;     // deslocamento máximo (px) na borda
   const NS = "http://www.w3.org/2000/svg";
 
-  // Um passe só de refração (leve para rolar a 60 fps) + um toque de desfoque para suavizar.
+  // Um passe só de refração, sem desfoque extra: leve o bastante para rolar a 60 fps.
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("width", "0");
@@ -22,8 +22,7 @@
   svg.innerHTML =
     '<filter id="lgFilter" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">' +
       '<feImage id="lgMap" result="map" preserveAspectRatio="none"/>' +
-      '<feGaussianBlur in="SourceGraphic" stdDeviation="0.6" result="soft"/>' +
-      '<feDisplacementMap in="soft" in2="map" scale="' + STRENGTH * 2 + '" xChannelSelector="R" yChannelSelector="G"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + STRENGTH * 2 + '" xChannelSelector="R" yChannelSelector="G"/>' +
     "</filter>";
   document.body.appendChild(svg);
 

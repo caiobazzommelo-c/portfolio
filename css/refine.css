@@ -18,11 +18,7 @@
 /* ---------- Base ---------- */
 body {
   color: var(--ink);
-  background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(79, 140, 255, 0.10), transparent 60%),
-    radial-gradient(900px 500px at 100% 40%, rgba(79, 140, 255, 0.06), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
 }
 /* grade técnica bem sutil por trás de tudo */
 body::before {
@@ -35,7 +31,14 @@ body::before {
   mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
 }
 /* nebulosas que derivam devagar (só transform: roda na GPU) */
-.nebula { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.nebula {
+  position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+  /* degradês do fundo: numa camada fixa própria, a rolagem não repinta a tela */
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(79, 140, 255, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 40%, rgba(79, 140, 255, 0.06), transparent 60%);
+  transform: translateZ(0);
+}
 .nebula i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
 .nebula i:nth-child(1) { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(79, 140, 255, 0.16), transparent); animation: drift1 38s ease-in-out infinite alternate; }
 .nebula i:nth-child(2) { right: -30vmax; top: 10vh; background: radial-gradient(closest-side, rgba(124, 92, 255, 0.10), transparent); animation: drift2 46s ease-in-out infinite alternate; }
@@ -128,7 +131,7 @@ body.is-grabbing, body.is-grabbing * { cursor: grabbing !important; user-select:
 .lanyard__rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* fita de tecido: base escura, costura tracejada nas bordas, miolo e um brilho suave do tecido */
 .lanyard__band, .lanyard__edge, .lanyard__core, .lanyard__sheen { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.lanyard__band { stroke: #0a0f1c; stroke-width: 24; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
+.lanyard__band { stroke: #0a0f1c; stroke-width: 24; }
 .lanyard__edge { stroke: rgba(170, 196, 255, 0.38); stroke-width: 20; stroke-dasharray: 3 3; stroke-linecap: butt; }
 .lanyard__core { stroke: #14203a; stroke-width: 17; }
 .lanyard__sheen { stroke: rgba(255, 255, 255, 0.05); stroke-width: 6; }
@@ -138,7 +141,7 @@ body.is-grabbing, body.is-grabbing * { cursor: grabbing !important; user-select:
   position: absolute; left: 0; top: 0; width: 232px;
   transform-origin: 50% 0; pointer-events: auto; touch-action: none;
   cursor: grab; will-change: transform; perspective: 900px;
-  --sx: 50%; --hue: 0deg;
+  --sx: 50%;
 }
 .badge__shadow { /* sombra projetada no fundo, segue o crachá */
   position: absolute; left: 0; top: 0; width: 232px; height: 330px; border-radius: 18px;
@@ -201,8 +204,7 @@ body.is-grabbing, body.is-grabbing * { cursor: grabbing !important; user-select:
 .badge__qr i.on { background: #0d0f14; }
 .badge__shine {
   position: absolute; inset: 0; z-index: 3; pointer-events: none; transform: none; animation: none;
-  background: linear-gradient(115deg, transparent calc(var(--sx) - 18%), rgba(255, 255, 255, 0.45) var(--sx), transparent calc(var(--sx) + 18%));
-  mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, transparent calc(var(--sx) - 18%), rgba(255, 255, 255, 0.2) var(--sx), transparent calc(var(--sx) + 18%));
 }
 
 /* ---------- Crachá: detalhes de cartão de verdade ---------- */
@@ -321,10 +323,10 @@ body.is-grabbing, body.is-grabbing * { cursor: grabbing !important; user-select:
 /* grão de impressão no cartão e foto com aspecto de impressa */
 .badge__card::after {
   content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit;
-  opacity: 0.22; mix-blend-mode: multiply;
+  opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.48 0 0 0 0 0.45 0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
-.badge__back::after { mix-blend-mode: screen; opacity: 0.08; }
+.badge__back::after { opacity: 0.05; }
 .badge__photo .ph-img { filter: contrast(1.04) saturate(0.88) sepia(0.06); }
 .badge__photo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 0 18px rgba(0, 0, 0, 0.25); }
 /* sombra de contato: o cartão escurece levemente perto da borda do plástico */
@@ -446,6 +448,15 @@ img[src*="/github/"] { filter: invert(1) grayscale(1); }
 .logo--linkedin { --glow: rgba(10, 102, 194, 0.6); }
 .logo--instagram { --glow: rgba(214, 36, 159, 0.55); }
 .logo--tiktok { --glow: rgba(254, 44, 85, 0.5); }
+.logo--whatsapp { --glow: rgba(37, 211, 102, 0.55); }
+/* WhatsApp: contato principal, numa faixa larga abaixo das redes (as 4 redes ficam numa linha) */
+.social--whatsapp {
+  grid-column: 1 / -1; justify-content: center;
+  background: linear-gradient(90deg, rgba(37, 211, 102, 0.08), rgba(37, 211, 102, 0.02));
+  border-color: rgba(37, 211, 102, 0.28);
+}
+.social--whatsapp:hover { border-color: rgba(37, 211, 102, 0.55); }
+.social--whatsapp .arrow { margin-left: 1.2rem; }
 .icon-btn:hover .logo, .social:hover .logo { box-shadow: 0 8px 22px -6px var(--glow); }
 
 /* ---------- Movimento mais natural ----------
@@ -458,17 +469,16 @@ img[src*="/github/"] { filter: invert(1) grayscale(1); }
 }
 html { scroll-behavior: smooth; }
 .reveal {
-  transform: translateY(22px) scale(0.985); filter: blur(6px);
+  transform: translateY(22px) scale(0.985);
   transition: opacity 1.1s var(--ease), transform 1.2s var(--ease), filter 1s var(--ease);
 }
-.reveal.is-in { filter: none; }
 .stagger > * { transition: opacity 0.9s var(--ease), transform 1s var(--ease), border-color 0.35s, box-shadow 0.35s; }
 .card { transition: transform 0.7s var(--ease), border-color 0.5s var(--ease), box-shadow 0.6s var(--ease), background 0.5s; }
 .btn { transition: transform 0.5s var(--ease), background 0.4s var(--ease), box-shadow 0.5s var(--ease), border-color 0.4s; }
 .btn:active { transform: scale(0.97); transition-duration: 0.15s; }
 .nav__link, .tab { transition: color 0.4s var(--ease); }
 .tab-panel > * { animation: panelIn 0.7s var(--ease) both; }
-@keyframes panelIn { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } }
 
 /* ---------- Animações extras ---------- */
 /* brilho que atravessa os textos em gradiente de tempos em tempos */
@@ -606,3 +616,7 @@ body:has(#detalhe:not([hidden])) .dots { display: none; }
   .hero__text { transform: none; opacity: 1; }
   .click-ring { display: none; }
 }
+
+/* ---------- Desempenho ---------- */
+/* o topo sai da tela: as animações dele param de gastar processamento */
+.hero.is-off *, .hero.is-off *::before, .hero.is-off *::after { animation-play-state: paused !important; }

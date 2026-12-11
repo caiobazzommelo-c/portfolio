@@ -49,6 +49,7 @@ window.PORTFOLIO = {
     { tipo: "linkedin", nome: "LinkedIn", usuario: "Caio Bazzo", url: "https://www.linkedin.com/in/caio-bazzo-954aa1419/" },
     { tipo: "instagram", nome: "Instagram", usuario: "@caiobazzen", url: "https://www.instagram.com/caiobazzen/" },
     { tipo: "tiktok", nome: "TikTok", usuario: "@bazzen.cain", url: "https://www.tiktok.com/@bazzen.cain" },
+    { tipo: "whatsapp", nome: "WhatsApp", usuario: "(49) 99988-2001", url: "https://wa.me/5549999882001" },
   ],
 
   // Seções de formação e experiência foram retiradas da página.
@@ -75,16 +76,6 @@ window.PORTFOLIO = {
         "Sistema web local para acompanhar a metodologia 6S, desenvolvido em equipe no curso técnico do SENAI.",
       tecnologias: ["Python", "SQLite", "HTML5", "CSS3"],
       categoria: "Equipe SENAI", cor: "#1d4ed8", imagem: "img/projetos/sistema-6s.png", logo: true, link: "",
-    },
-    {
-      slug: "bot-telegram",
-      titulo: "Bot de Tarefas no Telegram",
-      resumo: "Bot que organiza tarefas e envia lembretes pelo chat.",
-      descricao:
-        "Bot de Telegram para criar, listar e concluir tarefas pelo chat, com lembretes agendados e testes automatizados.",
-      tecnologias: ["Python", "SQLite"],
-      categoria: "Código aberto", cor: "#0ea5e9", imagem: "",
-      link: "https://github.com/caiobazzommelo-c/bot-telegram",
     },
   ],
 
