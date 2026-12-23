@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>365 dias para amanhecer | Caio Bazzo</title>
+<meta name="description" content="Um ano inteiro contado como um dia só. Role da tarde ao amanhecer e veja, ao vivo, quanto falta para 24 de dezembro de 2027.">
+<meta name="theme-color" content="#125a8c">
+<link rel="canonical" href="https://caiobazzo.pages.dev/amanhece/">
+<meta property="og:url" content="https://caiobazzo.pages.dev/amanhece/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="365 dias para amanhecer">
+<meta property="og:description" content="Um ano inteiro contado como um dia só. São 365 estrelas, e toda noite uma se apaga.">
+<meta property="og:image" content="https://caiobazzo.pages.dev/amanhece/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/anybody-larga.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/anybody-texto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pagina-abda507556.css">
+<script type="module" src="pagina-a87c341ebe.js"></script>
+</head>
+<body>
+<a class="pular" href="#contagem">Ir direto para a contagem</a>
+<canvas class="ceu" id="ceu" aria-hidden="true"></canvas>
+
+<header class="topo">
+  <nav class="horas" aria-label="Partes do dia">
+    <a href="#tarde" aria-current="true">Tarde</a>
+    <a href="#contagem">Pôr do sol</a>
+    <a href="#noite">Noite</a>
+    <a href="#amanhecer">Amanhecer</a>
+  </nav>
+  <div class="assinatura">
+    <a class="marca" href="https://caiobazzo.pages.dev">Caio Bazzo</a>
+    <time class="relogio" id="relogio">24/12/2026 00:00:00</time>
+  </div>
+  <a class="saida" href="https://caiobazzo.pages.dev">Portfólio</a>
+</header>
+
+<main>
+  <section class="cena cena-tarde" id="tarde" aria-labelledby="titulo">
+    <div class="quadro" id="alca">
+      <h1 class="titulo" id="titulo"><span class="numero" data-dias>365</span> <span data-dias-nome>dias</span> para amanhecer</h1>
+      <p class="convite">Role para atravessar o ano</p>
+    </div>
+  </section>
+
+  <section class="cena cena-travessia" id="travessia">
+    <div class="quadro">
+      <p class="travessia">Um ano se atravessa um dia por vez.</p>
+    </div>
+  </section>
+
+  <section class="cena cena-contagem" id="contagem" aria-labelledby="titulo-contagem">
+    <div class="quadro">
+      <div class="contagem">
+        <div class="contagem-topo">
+          <h2 class="subtitulo" id="titulo-contagem">Faltam</h2>
+          <p class="ate">até 24 de dezembro de 2027</p>
+        </div>
+        <p class="so-leitor" id="contagem-falada"></p>
+        <div class="mostradores" aria-hidden="true">
+          <div class="mostrador mostrador-dias"><span class="digitos" data-mostra="dias"></span><span class="unidade"><span data-dias-nome>dias</span><span id="dia-atual">dia 0 de 365</span></span></div>
+          <div class="mostrador"><span class="digitos" data-mostra="horas"></span><span class="unidade">horas</span></div>
+          <div class="mostrador"><span class="digitos" data-mostra="minutos"></span><span class="unidade">minutos</span></div>
+          <div class="mostrador"><span class="digitos" data-mostra="segundos"></span><span class="unidade">segundos</span></div>
+        </div>
+        <div class="regua" aria-hidden="true"><i id="regua-marca"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cena cena-noite" id="noite" aria-labelledby="titulo-noite">
+    <div class="quadro">
+      <canvas class="anel-reserva" id="anel-reserva" aria-hidden="true"></canvas>
+      <div class="anel" id="anel" role="slider" tabindex="0" aria-label="Estrelas do ano, uma por noite" aria-valuemin="1" aria-valuemax="365" aria-valuenow="1" aria-valuetext="24 de dezembro de 2026"></div>
+      <div class="noite">
+        <h2 class="titulo-cena" id="titulo-noite">São 365 estrelas</h2>
+        <p class="texto">Toda noite, à meia-noite, uma se apaga. Quando não sobrar nenhuma, amanhece.</p>
+        <p class="estrela-lida"><strong id="estrela-data">24 de dezembro de 2026</strong><span id="estrela-nota">A próxima a se apagar</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cena cena-amanhecer" id="amanhecer" aria-labelledby="titulo-amanhecer">
+    <div class="quadro">
+      <div class="amanhecer">
+        <h2 class="titulo-cena" id="titulo-amanhecer">Volte amanhã</h2>
+        <p class="texto" id="texto-amanhecer">Vai ter uma estrela a menos no céu.</p>
+      </div>
+      <div class="acoes">
+        <button class="pilula" id="agenda" type="button">Salvar na agenda</button>
+        <a class="pilula pilula-vazada" href="https://caiobazzo.pages.dev">Ver portfólio</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="controles">
+  <button class="controle" id="movimento" type="button" aria-label="Pausar movimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5.5v13M16 5.5v13"/><path class="i-toca" d="M7.5 5v14l11-7z"/></svg></button>
+  <button class="controle" id="som" type="button" aria-pressed="false" aria-label="Som do vento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="i-onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="i-mudo" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</div>
+</body>
+</html>
